@@ -1,44 +1,42 @@
-# This is a basic workflow to help you get started with Actions
+
+# GitHub Actions CI Workflow
 
 name: CI
 
-# Controls when the workflow will run
+# Workflow triggers
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "dev-0.1" ]
-  # pull_request:
-  #  branches: [ "main" ]
+    branches:
+      - dev-0.1
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Manual trigger
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
     runs-on: ubuntu-latest
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+      # Checkout source code
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
-      # Runs a single command using the runners shell
+      # Set up Java 17
       - name: Set up JDK 17
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: maven 
+          cache: maven
 
-      # Runs a set of commands using the runners shell
+      # Build application using Maven
       - name: Build with Maven
         run: mvn clean package
 
-      - name: Upload Artifact 
+      # Upload generated WAR artifact
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: petclinic-war
-          path: "/petclinic.war"
+          path: target/*.war
+          if-no-files-found: error
